@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Espoir Africain</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #000;
+    color: #fff;
+}
+
+/* HEADER */
+header {
+    text-align: center;
+    padding: 60px 20px;
+    background: linear-gradient(135deg, #000, #222);
+}
+
+/* BUTTONS */
+.buttons button {
+    margin: 10px;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.btn-login {
+    background: transparent;
+    color: #fff;
+    border: 2px solid #fff;
+}
+
+.btn-register {
+    background: #fff;
+    color: #000;
+}
+
+/* FORMS */
+.form-box {
+    display: none;
+    background: #111;
+    width: 300px;
+    margin: 30px auto;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.form-box input {
+    width: 90%;
+    padding: 8px;
+    margin: 10px 0;
+    border: none;
+    border-radius: 5px;
+}
+
+.form-box button {
+    width: 100%;
+    padding: 10px;
+    background: #fff;
+    color: #000;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+/* FEED */
+#feed {
+    display: none;
+    padding: 20px;
+    max-width: 600px;
+    margin: auto;
+}
+
+.post-box textarea {
+    width: 100%;
+    height: 60px;
+    border-radius: 5px;
+    padding: 8px;
+}
+
+.post-box button {
+    margin-top: 10px;
+    padding: 8px 15px;
+    background: #fff;
+    border: none;
+    cursor: pointer;
+}
+
+/* POSTS */
+.post {
+    background: #111;
+    margin-top: 15px;
+    padding: 10px;
+    border-radius: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Espoir Africain</h1>
+<p>Connecter l’Afrique, inspirer le monde</p>
+
+<div class="buttons">
+<button class="btn-login" onclick="showLogin()">Connexion</button>
+<button class="btn-register" onclick="showRegister()">Inscription</button>
+</div>
+</header>
+
+<!-- LOGIN -->
+<div class="form-box" id="loginBox">
+<h3>Connexion</h3>
+<input type="email" placeholder="Email">
+<input type="password" placeholder="Mot de passe">
+<button onclick="login()">Se connecter</button>
+</div>
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Espoir Africain</title>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<style>
+body{
+    background:#000;
+    color:#fff;
+    font-family:Arial;
+    text-align:center;
+}
+
+input, textarea, button{
+    padding:8px;
+    margin:5px;
+    border-radius:5px;
+    border:none;
+}
+
+button{
+    cursor:pointer;
+}
+.post{
+    background:#111;
+    padding:10px;
+    margin:10px auto;
+    max-width:400px;
+    border-radius:8px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🌍 Espoir Africain</h1>
+<p>Connecter l’Afrique, inspirer le monde</p>
+
+<!-- AUTH -->
+<div id="auth">
+
+<h3>Inscription</h3>
+<input id="r_email" type="email" placeholder="Email"><br>
+<input id="r_pass" type="password" placeholder="Mot de passe"><br>
+<button onclick="register()">Créer compte</button>
+
+<h3>Connexion</h3>
+<input id="l_email" type="email" placeholder="Email"><br>
+<input id="l_pass" type="password" placeholder="Mot de passe"><br>
+<button onclick="login()">Connexion</button>
+
+</div>
+
+<!-- FEED -->
+<div id="feed" style="display:none">
+
+<h2>Bienvenue 🎉</h2>
+
+<textarea id="postText" placeholder="Exprime-toi..."></textarea><br>
+<button onclick="addPost()">Publier</button>
+
+<div id="posts"></div>
+
+<button onclick="logout()">Déconnexion</button>
+
+</div>
+
+<script>
+// 🔥 TA CONFIG FIREBASE
+const firebaseConfig = {
+  apiKey: "AIzaSyAKo-q3hXN9uH0LOsvrMJHyy0B-SbFusoI",
+  authDomain: "espoir-africain.firebaseapp.com",
+  projectId: "espoir-africain",
+  storageBucket: "espoir-africain.firebasestorage.app",
+  messagingSenderId: "631359410834",
+  appId: "1:631359410834:web:90da74d88d25935c768c4b"
+};
+
+// Init
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+// REGISTER
+function register(){
+  auth.createUserWithEmailAndPassword(
+    r_email.value,
+    r_pass.value
+  ).then(()=>{
+    alert("Compte créé 🎉");
+  }).catch(e=>alert(e.message));
+}
+
+// LOGIN
+function login(){
+  auth.signInWithEmailAndPassword(
+    l_email.value,
+    l_pass.value
+  ).then(()=>{
+    showFeed();
+  }).catch(e=>alert(e.message));
+}
+
+// LOGOUT
+function logout(){
+  auth.signOut();
+  location.reload();
+}
+
+// SHOW FEED
+function showFeed(){
+  auth.style="display:none";
+  document.getElementById("auth").style.display="none";
+  document.getElementById("feed").style.display="block";
+}
+
+// ADD POST
+function addPost(){
+
+  if(postText.value==""){
+    alert("Écris quelque chose 😉");
+    return;
+  }
+
+  db.collection("posts").add({
+    user: auth.currentUser.email,
+    text: postText.value,
+    date: firebase.firestore.FieldValue.serverTimestamp()
+  });
+
+  postText.value="";
+}
+
+// LOAD POSTS
+db.collection("posts")
+.orderBy("date","desc")
+.onSnapshot(snap=>{
+
+  posts.innerHTML="";
+
+  snap.forEach(doc=>{
+    let p = doc.data();
+
+    posts.innerHTML += `
+      <div class="post">
+        👤 ${p.user}<br>
+        ${p.text}
+      </div>
+    `;
+  });
+
+});
+
+// AUTO LOGIN
+auth.onAuthStateChanged(user=>{
+  if(user){
+    showFeed();
+  }
+});
+</script>
+
+</body>
+</html>
